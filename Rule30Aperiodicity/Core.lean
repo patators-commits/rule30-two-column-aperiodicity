@@ -1,7 +1,6 @@
 module
 
 public import Rule30Aperiodicity.Defs
-public import Mathlib.Tactic
 
 @[expose] public section
 
@@ -47,8 +46,8 @@ lemma westward (u v : ℕ) (i : ℤ) (k : ℕ)
     intro r hr
     obtain ⟨a, b⟩ := h r (by omega)
     have e := (h (r + 1) (by omega)).1
-    rw [← Nat.add_assoc u r 1, ← Nat.add_assoc v r 1,
-        state (u + r + 1), state (v + r + 1)] at e
+    change step (state (u + r)) i =
+      step (state (v + r)) i at e
     unfold step at e
     rw [a, b] at e
     have cancel (x y z : Bool) :
@@ -126,9 +125,8 @@ theorem two_columns_not_eventually_periodic (i j : ℤ) (hij : i < j) :
         by_cases hxj : x = j
         · subst x
           exact (ej a (r + 1)).trans (ej b (r + 1)).symm
-        rw [← Nat.add_assoc (T a) r 1,
-            ← Nat.add_assoc (T b) r 1,
-            state (T a + r + 1), state (T b + r + 1)]
+        change step (state (T a + r)) x =
+          step (state (T b + r)) x
         unfold step
         rw [ih (x - 1) (by omega) (by omega),
             ih x hx hy, ih (x + 1) (by omega) (by omega)]
@@ -170,7 +168,7 @@ theorem centerColumn_changes (N : ℕ) :
     | succ t ih =>
       by_cases hn : N ≤ t
       · exact (h t hn (by omega)).trans (ih hn (by omega))
-      · rw [show t.succ = N by omega]
+      · rw [show t + 1 = N by omega]
   have clash (s : ℕ) (hs : N ≤ s) (hs' : s ≤ 2 * N + 2)
       (b : Bool)
       (hb : ∀ t : ℕ, s ≤ t → t ≤ 2 * s + 2 →
@@ -199,7 +197,7 @@ theorem centerColumn_changes (N : ℕ) :
         · change xor (state t 0) (state t 1 || state t 2) = true
           rw [hc t (by omega) (by omega), h0,
               ih hst (by omega)] <;> rfl
-        · rw [show t.succ = s by omega]
+        · rw [show t + 1 = s by omega]
           exact he
     · apply clash N (by omega) (by omega) false
       intro t ht hu
